@@ -6,6 +6,7 @@ seaborn
 yfinance
 jupyter
 joblib
+torch
 nbformat
 nbclient
 pytest
