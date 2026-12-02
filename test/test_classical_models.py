@@ -1,14 +1,22 @@
-"""Tests for the Linear Regression model."""
+"""Tests for the Linear Regression and Random Forest models."""
 
 import numpy as np
 import pytest
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import TimeSeriesSplit
 
 from src.classical_models import (
     time_series_cv_linear_regression,
     train_linear_regression,
+    train_random_forest,
 )
+
+
+SMALL_FOREST_GRID = {
+    "max_depth": [1, 3],
+    "min_samples_leaf": [5],
+}
 
 
 def make_linear_data(
@@ -24,6 +32,22 @@ def make_linear_data(
     y = X @ coefficients + 0.02 + generator.normal(scale=noise, size=rows)
 
     return X, y, coefficients
+
+
+def make_step_data(
+    rows: int = 200,
+    seed: int = 0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Create a non-linear target that a single tree split can capture."""
+    generator = np.random.default_rng(seed)
+
+    X = generator.uniform(-1, 1, size=(rows, 3))
+    y = np.where(X[:, 0] > 0, 1.0, -1.0) + generator.normal(
+        scale=0.1,
+        size=rows,
+    )
+
+    return X, y
 
 
 def test_linear_regression_recovers_known_coefficients():
@@ -94,3 +118,69 @@ def test_time_series_cv_rejects_invalid_n_splits(n_splits, error, message):
 
     with pytest.raises(error, match=message):
         time_series_cv_linear_regression(X, y, n_splits=n_splits)
+
+
+def test_random_forest_returns_refitted_best_model():
+    """The winning candidate should be refitted and ranked first."""
+    X, y = make_step_data()
+
+    model, tuning = train_random_forest(
+        X,
+        y,
+        param_grid=SMALL_FOREST_GRID,
+        n_splits=3,
+        n_estimators=20,
+    )
+
+    cv_results = tuning["cv_results"]
+
+    assert isinstance(model, RandomForestRegressor)
+    assert tuning["best_params"]["max_depth"] in (1, 3)
+    assert model.max_depth == tuning["best_params"]["max_depth"]
+
+    assert len(cv_results) == 2
+    assert cv_results["mean_cv_RMSE"].iloc[0] == pytest.approx(
+        tuning["best_cv_RMSE"]
+    )
+    assert cv_results["mean_cv_RMSE"].is_monotonic_increasing
+
+    # The refitted forest has learned the step from all training rows.
+    predictions = model.predict(X)
+    assert predictions.shape == y.shape
+    assert np.corrcoef(predictions, y)[0, 1] > 0.9
+
+
+def test_random_forest_is_reproducible_with_a_seed():
+    """The same seed should produce the same forest."""
+    X, y = make_step_data()
+
+    settings = {
+        "param_grid": SMALL_FOREST_GRID,
+        "n_splits": 3,
+        "n_estimators": 20,
+        "random_state": 7,
+    }
+
+    first, _ = train_random_forest(X, y, **settings)
+    second, _ = train_random_forest(X, y, **settings)
+
+    # The trees are identical, but the forest sums their predictions in
+    # parallel threads, so the summation order (and the final bit of a
+    # float) can vary. A tolerance of 1e-12 still demands the same forest.
+    assert first.get_params() == second.get_params()
+    assert np.allclose(first.predict(X), second.predict(X), rtol=0, atol=1e-12)
+
+
+@pytest.mark.parametrize(
+    "bad_grid",
+    [
+        {},
+        {"max_depth": []},
+    ],
+)
+def test_random_forest_rejects_empty_grid(bad_grid):
+    """A grid without candidates cannot be searched."""
+    X, y = make_step_data()
+
+    with pytest.raises(ValueError, match="at least one value"):
+        train_random_forest(X, y, param_grid=bad_grid, n_estimators=5)
