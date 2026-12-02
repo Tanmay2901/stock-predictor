@@ -1,0 +1,144 @@
+{
+  "quick_mode": false,
+  "random_state": 42,
+  "runtime_seconds": 67.1,
+  "data": {
+    "file": "aapl.csv",
+    "first_date": "2015-01-02",
+    "last_date": "2024-12-31",
+    "trading_days": 2516,
+    "feature_rows": 2466,
+    "features": [
+      "return_1d",
+      "log_return_1d",
+      "return_lag_1",
+      "return_lag_2",
+      "return_lag_3",
+      "return_lag_5",
+      "return_lag_10",
+      "sma_5",
+      "close_over_sma_5",
+      "sma_10",
+      "close_over_sma_10",
+      "sma_20",
+      "close_over_sma_20",
+      "sma_50",
+      "close_over_sma_50",
+      "ema_12",
+      "ema_26",
+      "macd",
+      "macd_signal",
+      "macd_hist",
+      "rsi_14",
+      "bb_upper",
+      "bb_lower",
+      "bb_width",
+      "bb_pct_b",
+      "volatility_10",
+      "volatility_20",
+      "volume_change",
+      "volume_sma_10",
+      "volume_rel_10",
+      "high_low_range",
+      "close_open_range"
+    ]
+  },
+  "split": {
+    "test_size": 0.15,
+    "training_rows": 2096,
+    "testing_rows": 370,
+    "train_end_date": "2023-07-12",
+    "test_start_date": "2023-07-13",
+    "test_up_day_share_pct": 56.09756097560976
+  },
+  "linear_regression": {
+    "cv_fold_RMSE": [
+      0.026444106378636714,
+      0.020490567988403992,
+      0.028072278258380143,
+      0.01815180657676443,
+      0.02010248291406799
+    ],
+    "cv_mean_RMSE": 0.022652248423250653,
+    "cv_std_RMSE": 0.0038777068851407284
+  },
+  "random_forest": {
+    "n_estimators": 300,
+    "candidates": 12,
+    "best_params": {
+      "max_depth": 3,
+      "max_features": 0.5,
+      "min_samples_leaf": 50
+    },
+    "best_cv_RMSE": 0.018490196206394367
+  },
+  "lstm": {
+    "candidates": 4,
+    "best_params": {
+      "dropout": 0.2,
+      "hidden_size": 32,
+      "learning_rate": 0.001,
+      "lookback": 20
+    },
+    "best_epoch": 7,
+    "validation_rows": 315,
+    "best_val_RMSE": 0.019921283389832775
+  },
+  "test_results": [
+    {
+      "model": "Naive Persistence",
+      "return_RMSE": 0.013625426304273757,
+      "return_MAE": 0.010059668517810953,
+      "return_R2": -0.00373498492046509,
+      "price_RMSE": 2.7070610029867335,
+      "price_MAE": 1.9972432729360208,
+      "price_R2": 0.9874967059072627,
+      "directional_accuracy_pct": 0.0,
+      "return_RMSE_vs_reference_pct": 0.0
+    },
+    {
+      "model": "Historical Mean",
+      "return_RMSE": 0.013601595034903985,
+      "return_MAE": 0.009974283836065901,
+      "return_R2": -0.0002269317214005362,
+      "price_RMSE": 2.7028100002974984,
+      "price_MAE": 1.9792012210642158,
+      "price_R2": 0.987535943888081,
+      "directional_accuracy_pct": 56.09756097560976,
+      "return_RMSE_vs_reference_pct": -0.1749029266137292
+    },
+    {
+      "model": "Linear Regression",
+      "return_RMSE": 0.013858159470543254,
+      "return_MAE": 0.010235211400632008,
+      "return_R2": -0.03831701910577445,
+      "price_RMSE": 2.7558121093312193,
+      "price_MAE": 2.035076953149169,
+      "price_R2": 0.9870423104820778,
+      "directional_accuracy_pct": 48.23848238482385,
+      "return_RMSE_vs_reference_pct": 1.708079887353664
+    },
+    {
+      "model": "Random Forest",
+      "return_RMSE": 0.013686873768553516,
+      "return_MAE": 0.010065733688243053,
+      "return_R2": -0.012808615727583517,
+      "price_RMSE": 2.7173979070017755,
+      "price_MAE": 1.9950173633157076,
+      "price_R2": 0.9874010360185895,
+      "directional_accuracy_pct": 52.30352303523035,
+      "return_RMSE_vs_reference_pct": 0.45097645319533974
+    },
+    {
+      "model": "LSTM",
+      "return_RMSE": 0.013846128515665301,
+      "return_MAE": 0.01024275628125649,
+      "return_R2": -0.036514972767063725,
+      "price_RMSE": 2.7531896184304094,
+      "price_MAE": 2.0343915229234977,
+      "price_R2": 0.9870669603876427,
+      "directional_accuracy_pct": 48.23848238482385,
+      "return_RMSE_vs_reference_pct": 1.619782063789943
+    }
+  ]
+}
